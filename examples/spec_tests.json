@@ -1,0 +1,23 @@
+[
+  {
+    "op": "load_const",
+    "const": 101,
+    "dst": 14
+  },
+  {
+    "op": "read_mem",
+    "dst": 660,
+    "src": 383
+  },
+  {
+    "op": "write_mem",
+    "src": 160,
+    "dst": 18
+  },
+  {
+    "op": "gt",
+    "left": 287,
+    "right": 66,
+    "dst": 809
+  }
+]
