@@ -1,1 +1,1 @@
-"""UVM assembler package for intermediate representation translation."""
+"""UVM assembler package for IR and machine code translation."""

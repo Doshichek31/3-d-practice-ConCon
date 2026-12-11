@@ -1,11 +1,15 @@
-"""Command-line interface for the UVM assembler (stage 1)."""
+"""Command-line interface for the UVM assembler (stage 2)."""
 
 import argparse
 from collections.abc import Sequence
 from pathlib import Path
 import sys
 
-from src.ir import format_program_ir
+from src.encoder import (
+    encode_program,
+    format_program_bytes,
+    write_binary_file,
+)
 from src.parser import AssemblyError, parse_program_file
 
 EXIT_SUCCESS = 0
@@ -15,7 +19,7 @@ EXIT_ERROR = 1
 def build_argument_parser() -> argparse.ArgumentParser:
     """Create the CLI argument parser for the assembler."""
     parser = argparse.ArgumentParser(
-        description="UVM assembler: JSON source to intermediate representation"
+        description="UVM assembler: JSON source to binary machine code"
     )
     parser.add_argument(
         "source",
@@ -29,7 +33,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
         "-t",
         "--test",
         action="store_true",
-        help="Print intermediate representation fields in test mode",
+        help="Print encoded machine bytes in specification test format",
     )
     return parser
 
@@ -39,14 +43,13 @@ def run_assembler(
     output_path: Path,
     test_mode: bool,
 ) -> None:
-    """Translate source assembly into IR and print summary or test output."""
-    _ = output_path
+    """Translate JSON assembly to binary code and save the output file."""
     instructions = parse_program_file(source_path)
-    if test_mode:
-        if instructions:
-            print(format_program_ir(instructions))
-        return
-    print(f"Разобрано команд: {len(instructions)}")
+    binary_data = encode_program(instructions)
+    written_bytes = write_binary_file(output_path, binary_data)
+    print(f"Размер двоичного файла: {written_bytes} байт")
+    if test_mode and instructions:
+        print(format_program_bytes(instructions))
 
 
 def main(argv: Sequence[str] | None = None) -> int:
